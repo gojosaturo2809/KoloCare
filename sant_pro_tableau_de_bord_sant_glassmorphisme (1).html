@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SantéPro — Tableau de bord Santé</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- QRCode.js Library for authentic Patient Profile QR Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Poppins"', 'sans-serif'],
+                    },
+                    colors: {
+                        charcoal: '#18272c',
+                        slateTeal: '#647b82',
+                        primaryTeal: '#157f8c',
+                        deepTeal: '#0e6370',
+                        brightTeal: '#27a2b0',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Glassmorphism & Mesh Gradient Styles -->
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.42);
+            --glass-card-bg: rgba(255, 255, 255, 0.55);
+            --glass-card-hover: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --teal-gradient: linear-gradient(135deg, #157f8c 0%, #0e6370 100%);
+            --reminder-gradient: linear-gradient(135deg, #157f8c 0%, #22b2bf 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+            color: #18272c;
+            min-height: 100vh;
+            margin: 0;
+            /* Soft pastel mint-cyan-lavender mesh background matching reference */
+            background-color: #d5ece7;
+            background-image: 
+                radial-gradient(at 12% 18%, rgba(213, 236, 231, 0.95) 0px, transparent 52%),
+                radial-gradient(at 88% 15%, rgba(220, 212, 240, 0.92) 0px, transparent 50%),
+                radial-gradient(at 52% 48%, rgba(203, 231, 237, 0.88) 0px, transparent 58%),
+                radial-gradient(at 85% 82%, rgba(220, 212, 240, 0.9) 0px, transparent 52%),
+                radial-gradient(at 15% 88%, rgba(203, 231, 237, 0.92) 0px, transparent 55%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Main Outer Glass Container */
+        .app-shell {
+            background: rgba(255, 255, 255, 0.42);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            box-shadow: 
+                0 24px 60px -12px rgba(24, 39, 44, 0.12),
+                inset 0 1px 1px rgba(255, 255, 255, 0.85);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Sidebar Glass Tint */
+        .sidebar-glass {
+            background: rgba(255, 255, 255, 0.28);
+            border-right: 1px solid rgba(255, 255, 255, 0.65);
+        }
+
+        /* Individual Glass Cards */
+        .glass-card {
+            background: var(--glass-card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 
+                0 10px 30px -5px rgba(24, 39, 44, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.75);
+            transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .glass-card:hover {
+            background: var(--glass-card-hover);
+            box-shadow: 
+                0 14px 34px -5px rgba(24, 39, 44, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* Sub-cards inside mobile or KPIs */
+        .glass-subcard {
+            background: rgba(255, 255, 255, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 14px rgba(24, 39, 44, 0.04);
+        }
+
+        /* Glass Inputs */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            color: #18272c;
+            transition: all 0.2s ease;
+        }
+        .glass-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.92);
+            border-color: #157f8c;
+            box-shadow: 0 0 0 3px rgba(21, 127, 140, 0.16);
+        }
+
+        /* Active Navigation Pill */
+        .nav-pill-active {
+            background: var(--teal-gradient);
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px -4px rgba(21, 127, 140, 0.42);
+        }
+
+        .nav-pill-active svg {
+            color: #ffffff !important;
+        }
+
+        /* Accent Reminder Card */
+        .reminder-card {
+            background: var(--reminder-gradient);
+            box-shadow: 0 14px 30px -6px rgba(21, 127, 140, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* Mobile Preview Frame Simulation on Desktop */
+        .mobile-preview-mode {
+            max-width: 412px !important;
+            min-height: 830px !important;
+            border-radius: 46px !important;
+            border: 10px solid #18272c !important;
+            box-shadow: 
+                0 30px 70px rgba(24, 39, 44, 0.28),
+                0 0 0 2px rgba(255, 255, 255, 0.5) !important;
+            margin: 0.75rem auto !important;
+            padding: 0 !important;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mobile-preview-mode .desktop-sidebar {
+            display: none !important;
+        }
+
+        .mobile-preview-mode .mobile-bottom-nav {
+            display: flex !important;
+        }
+
+        .mobile-preview-mode .mobile-notch {
+            display: flex !important;
+        }
+
+        .mobile-preview-mode .mobile-top-header {
+            display: flex !important;
+        }
+
+        .mobile-preview-mode .desktop-top-actions {
+            display: none !important;
+        }
+
+        .mobile-preview-mode .main-scroll-area {
+            padding: 1rem 1.1rem 5.5rem 1.1rem !important;
+        }
+
+        .mobile-preview-mode .dashboard-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0.9rem !important;
+        }
+
+        .mobile-preview-mode .col-span-7,
+        .mobile-preview-mode .col-span-5,
+        .mobile-preview-mode .col-span-12 {
+            grid-column: span 1 / span 1 !important;
+        }
+
+        /* QR Code container styling */
+        #patient-qr-canvas img,
+        #patient-qr-canvas canvas,
+        #pass-qr-canvas img,
+        #pass-qr-canvas canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(21, 127, 140, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(21, 127, 140, 0.45);
+        }
+
+        /* Pulse animation for ECG line */
+        @keyframes ecgDraw {
+            0% { stroke-dashoffset: 180; }
+            50% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -180; }
+        }
+        .ecg-path {
+            stroke-dasharray: 180;
+            animation: ecgDraw 3.5s linear infinite;
+        }
+
+        /* Smooth fade transition */
+        .view-section {
+            animation: fadeInSlide 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="p-0 sm:p-3 md:p-5 flex flex-col items-center justify-start">
+
+    <!-- TOP FLOATING BAR: DEVICE PREVIEW + QUICK SCREEN SWITCHER -->
+    <div class="w-full max-w-[1280px] flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-3 rounded-2xl sm:rounded-full glass-card text-xs font-medium text-slateTeal z-40">
+        <!-- Device Switcher -->
+        <div class="hidden md:flex items-center gap-1.5">
+            <span class="px-2 text-charcoal font-bold">Affichage :</span>
+            <button id="btn-view-desktop" onclick="setPreviewMode('desktop')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full nav-pill-active transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+                Bureau
+            </button>
+            <button id="btn-view-mobile" onclick="setPreviewMode('mobile')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-white/60 text-charcoal transition-all cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+                Mobile
+            </button>
+        </div>
+
+        <!-- Quick Navigation Across Auth, Wizard & Role Dashboards -->
+        <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mx-auto md:mx-0">
+            <span class="hidden lg:inline px-1.5 text-charcoal font-bold">Accès rapide :</span>
+            <button onclick="navigateScreen('login')" id="quick-login" class="quick-btn px-2.5 py-1.5 rounded-full nav-pill-active transition cursor-pointer">Connexion</button>
+            <button onclick="navigateScreen('wizard')" id="quick-wizard" class="quick-btn px-2.5 py-1.5 rounded-full hover:bg-white/60 text-charcoal transition cursor-pointer">Inscription Patient</button>
+            <button onclick="loginAsRole('patient')" id="quick-patient" class="quick-btn px-2.5 py-1.5 rounded-full hover:bg-white/60 text-charcoal transition cursor-pointer">Dashboard Patient</button>
+            <button onclick="loginAsRole('medecin')" id="quick-medecin" class="quick-btn px-2.5 py-1.5 rounded-full hover:bg-white/60 text-charcoal transition cursor-pointer">Dashboard Médecin</button>
+            <button onclick="loginAsRole('admin')" id="quick-admin" class="quick-btn px-2.5 py-1.5 rounded-full hover:bg-white/60 text-charcoal transition cursor-pointer">Dashboard Admin</button>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SHELL CONTAINER -->
+    <div id="app-container" class="app-shell w-full max-w-[1280px] min-h-[780px] flex flex-col overflow-hidden relative">
+
+        <!-- Simulated Mobile Dynamic Island / Notch (Visible in Mobile Preview mode) -->
+        <div class="mobile-notch hidden w-full pt-2.5 pb-1 px-6 justify-between items-center text-[11px] font-semibold text-charcoal select-none shrink-0">
+            <span>21:30</span>
+            <div class="w-24 h-5 bg-[#18272c] rounded-full"></div>
+            <div class="flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.97 12 12 12C14.03 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z"/></svg>
+                <div class="w-5 h-2.5 border border-charcoal rounded-[3px] p-[1px] flex items-center">
+                    <div class="w-full h-full bg-charcoal rounded-[1px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SCREEN A: MULTI-ROLE AUTHENTICATION (LOGIN)                           -->
+        <!-- ===================================================================== -->
+        <div id="screen-login" class="view-section flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="glass-card w-full max-w-[460px] p-6 sm:p-8 rounded-[28px] shadow-xl">
+                <!-- Brand Header -->
+                <div class="flex flex-col items-center text-center mb-6">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg mb-3" style="background: var(--teal-gradient);">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-charcoal">Santé<span class="text-primaryTeal">Pro</span></h1>
+                    <p class="text-xs sm:text-sm text-slateTeal mt-1">Portail unifié de renseignement et suivi médical</p>
+                </div>
+
+                <!-- Role Selector Pills -->
+                <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-white/50 border border-white/80 mb-5">
+                    <button type="button" onclick="selectLoginRole('patient')" id="role-pill-patient" class="role-pill py-2 px-2 rounded-xl text-xs font-bold nav-pill-active transition-all cursor-pointer">
+                        Patient
+                    </button>
+                    <button type="button" onclick="selectLoginRole('medecin')" id="role-pill-medecin" class="role-pill py-2 px-2 rounded-xl text-xs font-semibold text-slateTeal hover:text-charcoal transition-all cursor-pointer">
+                        Médecin
+                    </button>
+                    <button type="button" onclick="selectLoginRole('admin')" id="role-pill-admin" class="role-pill py-2 px-2 rounded-xl text-xs font-semibold text-slateTeal hover:text-charcoal transition-all cursor-pointer">
+                        Administrateur
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1.5">Email ou Identifiant utilisateur</label>
+                        <input type="text" id="login-email" required value="andrea.patient@santepro.fr" placeholder="ex: nom@santepro.fr" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-charcoal">Mot de passe</label>
+                            <button type="button" onclick="showToast('Un lien de réinitialisation a été envoyé à votre adresse.')" class="text-[11px] font-semibold text-primaryTeal hover:underline cursor-pointer">Oublié ?</button>
+                        </div>
+                        <input type="password" id="login-password" required value="••••••••••••" placeholder="••••••••" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl nav-pill-active text-sm font-bold tracking-wide transition-all cursor-pointer mt-2">
+                        Se connecter
+                    </button>
+                </form>
+
+                <!-- 1-Click Demo Buttons -->
+                <div class="mt-6 pt-5 border-t border-white/70">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slateTeal text-center mb-3">Démonstration rapide en 1 clic</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="loginAsRole('patient')" class="py-2 px-2.5 rounded-xl glass-subcard hover:bg-white text-[11px] font-bold text-primaryTeal transition cursor-pointer">
+                            Patient démo
+                        </button>
+                        <button type="button" onclick="loginAsRole('medecin')" class="py-2 px-2.5 rounded-xl glass-subcard hover:bg-white text-[11px] font-bold text-indigo-700 transition cursor-pointer">
+                            Médecin démo
+                        </button>
+                        <button type="button" onclick="loginAsRole('admin')" class="py-2 px-2.5 rounded-xl glass-subcard hover:bg-white text-[11px] font-bold text-amber-700 transition cursor-pointer">
+                            Admin démo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Patient Registration Wizard Trigger -->
+                <div class="mt-6 text-center">
+                    <p class="text-xs text-slateTeal">
+                        Nouveau patient ?
+                        <button type="button" onclick="navigateScreen('wizard')" class="font-bold text-primaryTeal hover:underline ml-1 cursor-pointer">
+                            Créer un compte Patient →
+                        </button>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SCREEN B: PATIENT REGISTRATION WIZARD (SQL TABLE `patient` + QR CODE) -->
+        <!-- ===================================================================== -->
+        <div id="screen-wizard" class="view-section hidden flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="glass-card w-full max-w-[680px] p-5 sm:p-8 rounded-[28px] shadow-xl">
+                
+                <!-- Top Wizard Header -->
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow" style="background: var(--teal-gradient);">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-charcoal">Inscription Dossier Patient</h1>
+                            <p class="text-xs text-slateTeal">Enregistrement sécurisé & génération de Pass QR Santé</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="navigateScreen('login')" class="px-3.5 py-1.5 rounded-full glass-subcard hover:bg-white text-xs font-semibold text-charcoal transition cursor-pointer">
+                        ← Connexion
+                    </button>
+                </div>
+
+                <!-- 4-Step Visual Progress Bar -->
+                <div class="mb-7">
+                    <div class="grid grid-cols-4 gap-2 text-center mb-2">
+                        <div id="wiz-label-1" class="text-[11px] sm:text-xs font-bold text-primaryTeal">1. Compte</div>
+                        <div id="wiz-label-2" class="text-[11px] sm:text-xs font-medium text-slateTeal">2. Identité CIN</div>
+                        <div id="wiz-label-3" class="text-[11px] sm:text-xs font-medium text-slateTeal">3. Coordonnées</div>
+                        <div id="wiz-label-4" class="text-[11px] sm:text-xs font-medium text-slateTeal">4. Pass QR</div>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-white/60 p-0.5 overflow-hidden">
+                        <div id="wiz-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 25%; background: var(--teal-gradient);"></div>
+                    </div>
+                </div>
+
+                <!-- STEP 1: COMPTE UTILISATEUR (`id_user`) -->
+                <div id="wiz-step-1" class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-charcoal">Étape 1 : Création du compte utilisateur</h2>
+                        <span class="text-[11px] font-mono bg-white/70 px-2.5 py-0.5 rounded-full text-primaryTeal font-semibold">Table: users (id_user)</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1.5">Adresse Email *</label>
+                        <input type="email" id="reg-email" placeholder="patient@exemple.com" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Mot de passe *</label>
+                            <input type="password" id="reg-pass" placeholder="Minimum 6 caractères" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Confirmer le mot de passe *</label>
+                            <input type="password" id="reg-pass-confirm" placeholder="Répétez le mot de passe" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex justify-end">
+                        <button type="button" onclick="nextWizardStep(1)" class="px-6 py-3 rounded-full nav-pill-active text-xs sm:text-sm font-bold cursor-pointer">
+                            Suivant : Identité Civile →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: IDENTITÉ CIVILE (`cin`, `nom`, `prenoms`) -->
+                <div id="wiz-step-2" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-charcoal">Étape 2 : Identité Civile</h2>
+                        <span class="text-[11px] font-mono bg-white/70 px-2.5 py-0.5 rounded-full text-primaryTeal font-semibold">cin, nom, prenoms</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1.5">Numéro CIN (12 chiffres) *</label>
+                        <input type="text" id="reg-cin" maxlength="14" oninput="formatCinInput(this)" placeholder="ex: 101 245 098 312" class="glass-input w-full px-4 py-3 rounded-2xl text-sm font-mono tracking-wider">
+                        <p class="text-[11px] text-slateTeal mt-1">Stocké en entier numérique (<code class="text-primaryTeal">INT</code>) dans la table <code class="text-primaryTeal">patient</code>.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Nom de famille (`nom`) *</label>
+                            <input type="text" id="reg-nom" maxlength="100" placeholder="ex: RAKOTO" class="glass-input w-full px-4 py-3 rounded-2xl text-sm uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Prénoms (`prenoms`) *</label>
+                            <input type="text" id="reg-prenoms" maxlength="150" placeholder="ex: Jean Andrea" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex items-center justify-between">
+                        <button type="button" onclick="goWizardStep(1)" class="px-5 py-2.5 rounded-full glass-subcard hover:bg-white text-xs font-semibold text-charcoal cursor-pointer">
+                            ← Précédent
+                        </button>
+                        <button type="button" onclick="nextWizardStep(2)" class="px-6 py-3 rounded-full nav-pill-active text-xs sm:text-sm font-bold cursor-pointer">
+                            Suivant : Coordonnées →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: PROFIL & COORDONNÉES (`date_naissance`, `id_sexe`, `telephone`, `adresse`) -->
+                <div id="wiz-step-3" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-charcoal">Étape 3 : Profil & Coordonnées</h2>
+                        <span class="text-[11px] font-mono bg-white/70 px-2.5 py-0.5 rounded-full text-primaryTeal font-semibold">date_naissance, id_sexe, tel, adresse</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Date de naissance (`date_naissance`) *</label>
+                            <input type="date" id="reg-dob" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Sexe (`id_sexe`) *</label>
+                            <select id="reg-sexe" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                <option value="1">1 — Masculin</option>
+                                <option value="2">2 — Féminin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Téléphone (`telephone`) *</label>
+                            <input type="tel" id="reg-tel" maxlength="100" placeholder="ex: +261 34 12 345 67" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-charcoal mb-1.5">Adresse complète (`adresse`) *</label>
+                            <input type="text" id="reg-adresse" maxlength="100" placeholder="ex: Lot II M 45 Antananarivo" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex items-center justify-between">
+                        <button type="button" onclick="goWizardStep(2)" class="px-5 py-2.5 rounded-full glass-subcard hover:bg-white text-xs font-semibold text-charcoal cursor-pointer">
+                            ← Précédent
+                        </button>
+                        <button type="button" onclick="nextWizardStep(3)" class="px-6 py-3 rounded-full nav-pill-active text-xs sm:text-sm font-bold cursor-pointer">
+                            Générer mon Profil & QR Code ✓
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: RÉCAPITULATIF & QR CODE DE PROFIL PATIENT -->
+                <div id="wiz-step-4" class="hidden space-y-5">
+                    <div class="text-center">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800 text-xs font-bold mb-1">
+                            ✓ Enregistrement SQL validé
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-charcoal">Passeport Santé & QR Code Patient</h2>
+                        <p class="text-xs text-slateTeal">Présentez ce QR Code lors de vos consultations pour un accès immédiat à votre fiche.</p>
+                    </div>
+
+                    <!-- Glass Health Passport Card -->
+                    <div class="glass-subcard rounded-[24px] p-5 border border-white grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                        <!-- QR Code Display -->
+                        <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white/85 p-4 rounded-2xl border border-white shadow-sm">
+                            <div id="patient-qr-canvas" class="w-[164px] h-[164px] flex items-center justify-center"></div>
+                            <span id="qr-patient-code" class="mt-2.5 text-[11px] font-mono font-bold text-primaryTeal">PAT-2026-0042</span>
+                        </div>
+
+                        <!-- SQL Record Summary -->
+                        <div class="sm:col-span-7 space-y-2 text-xs">
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">ID Patient (`id`) :</span>
+                                <span id="sum-id" class="font-bold text-charcoal font-mono">42 (PAT-2026-0042)</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">ID Utilisateur (`id_user`) :</span>
+                                <span id="sum-id-user" class="font-bold text-primaryTeal font-mono">#108</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">CIN (`cin`) :</span>
+                                <span id="sum-cin" class="font-bold text-charcoal font-mono">—</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">Nom & Prénoms :</span>
+                                <span id="sum-fullname" class="font-bold text-charcoal text-right">—</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">Naissance & Sexe :</span>
+                                <span id="sum-dob-sexe" class="font-semibold text-charcoal">—</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b border-charcoal/10 pb-1.5">
+                                <span class="text-slateTeal">Téléphone :</span>
+                                <span id="sum-tel" class="font-semibold text-charcoal">—</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slateTeal">Adresse :</span>
+                                <span id="sum-adresse" class="font-semibold text-charcoal text-right truncate max-w-[180px]">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                        <button type="button" onclick="downloadPatientQR('patient-qr-canvas')" class="w-full sm:w-auto px-5 py-3 rounded-full glass-subcard hover:bg-white text-primaryTeal font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Télécharger le QR Code (PNG)
+                        </button>
+
+                        <button type="button" onclick="completeRegistrationAndLogin()" class="w-full sm:w-auto px-6 py-3 rounded-full nav-pill-active font-bold text-xs sm:text-sm cursor-pointer">
+                            Accéder à mon Tableau de bord Patient →
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- SCREEN C: AUTHENTICATED ROLE-BASED WORKSPACE                          -->
+        <!-- ===================================================================== -->
+        <div id="screen-workspace" class="hidden flex-1 flex flex-col lg:flex-row overflow-hidden">
+            
+            <!-- DESKTOP SIDEBAR (Dynamic per role) -->
+            <aside class="desktop-sidebar hidden lg:flex flex-col w-[248px] shrink-0 sidebar-glass py-7 px-5 justify-between select-none">
+                <div>
+                    <!-- Brand Logo + Role Badge -->
+                    <div class="px-3 mb-8 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-md" style="background: var(--teal-gradient);">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                                </svg>
+                            </div>
+                            <span class="text-[20px] font-bold tracking-tight text-charcoal">Santé<span class="text-primaryTeal">Pro</span></span>
+                        </div>
+                        <span id="sidebar-role-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-primaryTeal/15 text-primaryTeal">Patient</span>
+                    </div>
+
+                    <!-- Dynamic Sidebar Navigation -->
+                    <nav class="space-y-1.5" id="dynamic-sidebar-nav"></nav>
+                </div>
+
+                <!-- Bottom Logout & Emergency -->
+                <div class="space-y-3">
+                    <div class="glass-subcard rounded-2xl p-3.5 text-center">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slateTeal mb-1">Assistance 24/7</p>
+                        <button onclick="showToast('Ligne médicale SantéPro connectée.')" class="w-full py-2 rounded-xl bg-white/80 hover:bg-white text-primaryTeal font-semibold text-xs shadow-sm transition-all cursor-pointer">
+                            Support & Urgence
+                        </button>
+                    </div>
+
+                    <button onclick="logoutUser()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl bg-rose-500/10 hover:bg-rose-500 hover:text-white text-rose-700 font-semibold text-xs transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span>Déconnexion</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN SCROLLABLE WORKSPACE -->
+            <main class="main-scroll-area flex-1 p-5 sm:p-7 lg:p-8 pb-24 lg:pb-8 overflow-y-auto">
+                
+                <!-- Mobile Top Header (Visible on small screens or Mobile Preview mode) -->
+                <div class="mobile-top-header flex lg:hidden items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-bold tracking-tight text-primaryTeal">SantéPro</span>
+                        <span id="mobile-role-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/70 text-primaryTeal">Patient</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="toggleNotifications()" class="relative p-2 rounded-full glass-subcard text-charcoal hover:bg-white/70 transition cursor-pointer" aria-label="Notifications">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
+                        </button>
+                        <button onclick="logoutUser()" class="p-2 rounded-full bg-rose-500/15 text-rose-700 hover:bg-rose-500 hover:text-white transition cursor-pointer" title="Déconnexion">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WORKSPACE TOP HEADER -->
+                <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <p class="text-[14px] font-medium text-primaryTeal mb-0.5 flex items-center gap-1.5">
+                            <span id="workspace-greeting">Bonjour, Andrea</span> <span class="text-base">👋</span>
+                        </p>
+                        <h1 id="page-title" class="text-[24px] sm:text-[30px] font-bold tracking-tight text-charcoal leading-tight">
+                            Tableau de bord
+                        </h1>
+                    </div>
+
+                    <!-- Desktop Right Controls -->
+                    <div class="desktop-top-actions hidden lg:flex items-center gap-3.5">
+                        <button onclick="showToast('Recherche globale : patients, médecins, constantes...')" class="w-10 h-10 rounded-full flex items-center justify-center text-primaryTeal hover:bg-white/60 transition cursor-pointer" title="Rechercher">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                        </button>
+
+                        <div class="relative">
+                            <button onclick="toggleNotifications()" class="w-10 h-10 rounded-full flex items-center justify-center text-charcoal hover:bg-white/60 transition cursor-pointer" title="Notifications">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+                                <span id="notif-dot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+                            </button>
+
+                            <!-- Notifications Dropdown -->
+                            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 glass-card bg-white/90 rounded-3xl p-4 shadow-xl z-40 border border-white">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-bold text-sm text-charcoal">Notifications (2)</span>
+                                    <button onclick="markNotificationsRead()" class="text-xs font-medium text-primaryTeal hover:underline cursor-pointer">Tout marquer lu</button>
+                                </div>
+                                <div class="space-y-2.5 text-xs">
+                                    <div class="p-2.5 rounded-2xl bg-white/75">
+                                        <p class="font-semibold text-charcoal">Rappel Traitement — 20h00</p>
+                                        <p class="text-slateTeal mt-0.5">Prise de CardioAspirine 100mg programmée.</p>
+                                    </div>
+                                    <div class="p-2.5 rounded-2xl bg-white/75">
+                                        <p class="font-semibold text-charcoal">Passeport QR Santé actif</p>
+                                        <p class="text-slateTeal mt-0.5">Votre QR Code patient est prêt à être scanné.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full glass-subcard">
+                            <img id="header-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" onerror="this.src='https://placehold.co/100x100/157f8c/ffffff?text=SP'" alt="Profil" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
+                            <span id="header-user-name" class="text-xs font-bold text-charcoal">Andrea</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- ========================================================= -->
+                <!-- ROLE 1: PATIENT DASHBOARD (EXACT REFERENCE + PASS QR)     -->
+                <!-- ========================================================= -->
+                <div id="role-view-patient" class="role-workspace space-y-5">
+                    
+                    <!-- Sub-view: Main Patient Dashboard -->
+                    <div id="patient-sub-dashboard" class="view-section dashboard-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- LEFT COLUMN (7 cols) -->
+                        <div class="col-span-1 lg:col-span-7 flex flex-col gap-5">
+                            <!-- CARD 1: PROCHAIN RENDEZ-VOUS -->
+                            <section class="glass-card p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h2 class="text-[15px] font-semibold text-charcoal">Prochain rendez-vous</h2>
+                                    <button onclick="switchSubView('patient', 'pass')" class="text-xs font-semibold text-primaryTeal hover:underline cursor-pointer">Mon Pass QR →</button>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+                                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/85 border border-white flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                                        <svg class="w-20 h-20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="50" cy="50" r="48" fill="#EBF6F7"/>
+                                            <path d="M22 92C22 74 34 66 50 66C66 66 78 74 78 92" fill="#FFFFFF"/>
+                                            <path d="M40 67L50 86L60 67" fill="#D5ECEF"/>
+                                            <path d="M45 67L50 84L55 67H45Z" fill="#157f8c"/>
+                                            <rect x="44" y="54" width="12" height="14" rx="5" fill="#F2C6A0"/>
+                                            <path d="M36 42C36 32 42 26 50 26C58 26 64 32 64 42C64 51 58 58 50 58C42 58 36 51 36 42Z" fill="#F7D3B4"/>
+                                            <path d="M35 40C35 28 42 22 51 22C60 22 65 29 65 39C63 33 58 30 50 30C42 30 37 34 35 40Z" fill="#3B3330"/>
+                                            <path d="M38 69C38 78 43 83 50 83C57 83 62 78 62 69" stroke="#27A2B0" stroke-width="2.5" stroke-linecap="round"/>
+                                            <circle cx="62" cy="75" r="3" fill="#0e6370"/>
+                                        </svg>
+                                    </div>
+
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-[17px] sm:text-[19px] font-bold text-charcoal truncate">Dr. Martin - Cardiologie</h3>
+                                        <p class="text-[13px] sm:text-[14px] text-slateTeal mt-1 flex items-center gap-1.5">
+                                            <svg class="w-4 h-4 text-primaryTeal shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                                            23 Novembre 2026, 14:00
+                                        </p>
+                                        <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+                                            <button onclick="openAppointmentModal()" class="px-6 py-2 rounded-full border border-primaryTeal/60 bg-white/60 hover:bg-primaryTeal hover:text-white text-primaryTeal text-[13px] font-semibold transition-all cursor-pointer">
+                                                Détails
+                                            </button>
+                                            <span class="text-[11px] font-medium px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800">
+                                                Confirmé • Salle B2
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- CARD 2: CONSTANTES VITALES -->
+                            <section class="glass-card p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h2 class="text-[15px] font-semibold text-charcoal">Constantes vitales</h2>
+                                    <span class="text-[11px] font-medium text-slateTeal bg-white/60 px-2.5 py-1 rounded-full">Synchronisé</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-0 sm:divide-x sm:divide-charcoal/10">
+                                    <div class="glass-subcard sm:bg-transparent sm:border-0 sm:shadow-none rounded-2xl p-3.5 sm:p-0 sm:pr-4 flex flex-col justify-between">
+                                        <div class="flex items-center justify-between sm:block">
+                                            <p class="text-xs font-medium text-slateTeal leading-snug">Battements de cœur</p>
+                                            <svg class="w-20 h-7 my-1 text-primaryTeal" viewBox="0 0 100 30" fill="none">
+                                                <path class="ecg-path" d="M2 16 H22 L28 6 L34 25 L41 3 L47 21 L52 16 H98" stroke="#157f8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
+                                        <div class="mt-1 flex items-baseline gap-1.5">
+                                            <span class="text-[26px] sm:text-[28px] font-bold text-charcoal tracking-tight">72</span>
+                                            <span class="text-sm font-medium text-charcoal/80">bpm</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="glass-subcard sm:bg-transparent sm:border-0 sm:shadow-none rounded-2xl p-3.5 sm:p-0 sm:px-5 flex flex-col justify-between">
+                                        <p class="text-xs font-medium text-slateTeal leading-snug">Tension artérielle</p>
+                                        <div class="mt-2 sm:mt-3">
+                                            <span class="text-[24px] sm:text-[26px] font-bold text-charcoal tracking-tight block leading-none">120/80</span>
+                                            <span class="text-xs font-medium text-slateTeal mt-1 block">mmHg • Normale</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="glass-subcard sm:bg-transparent sm:border-0 sm:shadow-none rounded-2xl p-3.5 sm:p-0 sm:pl-5 flex flex-col justify-between">
+                                        <p class="text-xs font-medium text-slateTeal leading-snug">Saturation en oxygène</p>
+                                        <div class="mt-2 sm:mt-3 flex items-baseline gap-2">
+                                            <span class="text-[26px] sm:text-[28px] font-bold text-charcoal tracking-tight">98%</span>
+                                            <span class="text-[11px] font-semibold text-teal-800 bg-teal-500/15 px-2 py-0.5 rounded-full">SpO₂</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- CARD 3: STATISTIQUES DE SANTÉ (Concentric Radial Arcs) -->
+                            <section class="glass-card p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h2 class="text-[15px] font-semibold text-charcoal">Statistiques de santé</h2>
+                                    <span id="arc-hover-label" class="text-xs font-semibold text-primaryTeal">Objectifs quotidiens</span>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-center justify-around gap-5 my-auto py-1">
+                                    <div class="relative w-[220px] h-[125px] flex items-center justify-center shrink-0">
+                                        <svg class="w-full h-full overflow-visible" viewBox="0 0 220 120">
+                                            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(21, 127, 140, 0.14)" stroke-width="11" stroke-linecap="round"/>
+                                            <path d="M 40 110 A 70 70 0 0 1 180 110" fill="none" stroke="rgba(85, 194, 189, 0.16)" stroke-width="11" stroke-linecap="round"/>
+                                            <path d="M 60 110 A 50 50 0 0 1 160 110" fill="none" stroke="rgba(79, 156, 249, 0.16)" stroke-width="11" stroke-linecap="round"/>
+                                            <path onmouseenter="highlightStat('Sommeil : 7h 40m (85%)')" onmouseleave="resetStat()" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#157f8c" stroke-width="11" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="42" class="transition-all duration-500 cursor-pointer hover:opacity-85"/>
+                                            <path onmouseenter="highlightStat('Hydratation : 1.8 L / 2.5 L (72%)')" onmouseleave="resetStat()" d="M 40 110 A 70 70 0 0 1 180 110" fill="none" stroke="#56c2b8" stroke-width="11" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="62" class="transition-all duration-500 cursor-pointer hover:opacity-85"/>
+                                            <path onmouseenter="highlightStat('Activité : 48 min actives (64%)')" onmouseleave="resetStat()" d="M 60 110 A 50 50 0 0 1 160 110" fill="none" stroke="#4f9cf9" stroke-width="11" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="56" class="transition-all duration-500 cursor-pointer hover:opacity-85"/>
+                                        </svg>
+                                        <div class="absolute bottom-1 text-center">
+                                            <span class="text-xl font-bold text-charcoal">82%</span>
+                                            <span class="block text-[10px] font-medium text-slateTeal">Équilibre global</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full sm:w-auto space-y-2.5">
+                                        <div onmouseenter="highlightStat('Sommeil : 7h 40m (85%)')" onmouseleave="resetStat()" class="flex items-center justify-between sm:justify-start gap-4 p-2 rounded-xl hover:bg-white/50 transition cursor-pointer">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="w-6 h-6 rounded-full bg-[#157f8c]/15 text-[#157f8c] flex items-center justify-center">
+                                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+                                                </span>
+                                                <span class="text-[13px] font-medium text-charcoal">Sommeil</span>
+                                            </div>
+                                            <span class="text-xs font-bold text-[#157f8c]">7h 40</span>
+                                        </div>
+
+                                        <div onmouseenter="highlightStat('Hydratation : 1.8 L / 2.5 L (72%)')" onmouseleave="resetStat()" class="flex items-center justify-between sm:justify-start gap-4 p-2 rounded-xl hover:bg-white/50 transition cursor-pointer">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="w-6 h-6 rounded-full bg-[#56c2b8]/20 text-[#229c91] flex items-center justify-center">
+                                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 01.832.445l4.5 6.75A6 6 0 114.668 9.195l4.5-6.75A1 1 0 0110 2z" clip-rule="evenodd"/></svg>
+                                                </span>
+                                                <span class="text-[13px] font-medium text-charcoal">Hydratation</span>
+                                            </div>
+                                            <span class="text-xs font-bold text-[#229c91]">1.8 L</span>
+                                        </div>
+
+                                        <div onmouseenter="highlightStat('Activité : 48 min actives (64%)')" onmouseleave="resetStat()" class="flex items-center justify-between sm:justify-start gap-4 p-2 rounded-xl hover:bg-white/50 transition cursor-pointer">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="w-6 h-6 rounded-full bg-[#4f9cf9]/20 text-[#337cd6] flex items-center justify-center">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                                </span>
+                                                <span class="text-[13px] font-medium text-charcoal">Activité</span>
+                                            </div>
+                                            <span class="text-xs font-bold text-[#337cd6]">48 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- RIGHT COLUMN (5 cols) -->
+                        <div class="col-span-1 lg:col-span-5 flex flex-col gap-5">
+                            <!-- MON PASS QR RAPIDE -->
+                            <section class="glass-card p-5 flex items-center justify-between gap-4">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-primaryTeal bg-primaryTeal/10 px-2.5 py-0.5 rounded-full">Passeport Patient</span>
+                                    <h3 id="dash-patient-name" class="text-base font-bold text-charcoal mt-1.5">RAKOTO Jean Andrea</h3>
+                                    <p id="dash-patient-cin" class="text-xs font-mono text-slateTeal mt-0.5">CIN : 101 245 098 312</p>
+                                    <button onclick="switchSubView('patient', 'pass')" class="mt-3 px-4 py-1.5 rounded-full nav-pill-active text-xs font-semibold cursor-pointer">
+                                        Afficher mon QR Code
+                                    </button>
+                                </div>
+                                <div onclick="switchSubView('patient', 'pass')" class="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-sm border border-white flex items-center justify-center shrink-0 cursor-pointer" title="Agrandir le QR Code">
+                                    <svg class="w-full h-full text-charcoal" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v4h-2v-4zm3 4h5v4h-5v-4zm-3 2h2v2h-2v-2z"/></svg>
+                                </div>
+                            </section>
+
+                            <!-- 2x2 MINI KPI CARDS -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="glass-card p-4 flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="w-8 h-8 rounded-full bg-indigo-500/15 text-indigo-600 flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                                        </span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slateTeal">Poids</span>
+                                    </div>
+                                    <p class="text-xl font-bold text-charcoal">68.5 <span class="text-xs font-medium text-slateTeal">kg</span></p>
+                                </div>
+
+                                <div class="glass-card p-4 flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="w-8 h-8 rounded-full bg-pink-500/15 text-pink-600 flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                        </span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slateTeal">Pas</span>
+                                    </div>
+                                    <p class="text-xl font-bold text-charcoal">8 420</p>
+                                </div>
+
+                                <div class="glass-card p-4 flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="w-8 h-8 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                                        </span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slateTeal">Glycémie</span>
+                                    </div>
+                                    <p class="text-xl font-bold text-charcoal">0.95 <span class="text-xs font-medium text-slateTeal">g/L</span></p>
+                                </div>
+
+                                <div class="glass-card p-4 flex flex-col justify-between">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="w-8 h-8 rounded-full bg-teal-500/15 text-primaryTeal flex items-center justify-center shrink-0">
+                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                        </span>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-slateTeal">Score Santé</span>
+                                    </div>
+                                    <p class="text-xl font-bold text-charcoal">8.8 <span class="text-xs font-medium text-slateTeal">/10</span></p>
+                                </div>
+                            </div>
+
+                            <!-- ACCENT TEAL REMINDER CARD -->
+                            <section class="reminder-card rounded-[24px] p-5 sm:p-6 text-white relative overflow-hidden flex-1 flex flex-col justify-between min-h-[160px]">
+                                <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/15 blur-md pointer-events-none"></div>
+                                <div class="absolute right-6 top-4 w-12 h-12 rounded-2xl rotate-12 bg-white/15 backdrop-blur-sm border border-white/25 pointer-events-none"></div>
+                                <div class="absolute right-16 bottom-5 w-7 h-7 rounded-full bg-lime-300/75 shadow-lg pointer-events-none"></div>
+
+                                <div class="relative z-10">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-white/85">Ne pas oublier</span>
+                                    <h3 class="text-[20px] font-bold leading-snug mt-1 max-w-[230px]">
+                                        Prise de traitement à 20h
+                                    </h3>
+                                    <p class="text-xs text-white/85 mt-1">CardioAspirine 100mg • 1 comprimé</p>
+                                </div>
+
+                                <div class="relative z-10 mt-4">
+                                    <button id="btn-confirm-med" onclick="confirmMedication()" class="px-5 py-2.5 rounded-full bg-white text-primaryTeal hover:bg-white/95 font-bold text-xs shadow-md transition-all cursor-pointer flex items-center gap-2">
+                                        <span>Confirmer la prise</span>
+                                    </button>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <!-- Sub-view: MON PASS QR SANTÉ (Full Patient Profile & QR Code) -->
+                    <div id="patient-sub-pass" class="view-section hidden">
+                        <div class="glass-card p-6 max-w-2xl mx-auto">
+                            <div class="flex items-center justify-between mb-5">
+                                <div>
+                                    <h2 class="text-lg font-bold text-charcoal">Mon Pass QR Santé Officiel</h2>
+                                    <p class="text-xs text-slateTeal">Données issues de la table SQL `patient`</p>
+                                </div>
+                                <button onclick="switchSubView('patient', 'dashboard')" class="px-4 py-2 rounded-full glass-subcard hover:bg-white text-xs font-semibold text-charcoal cursor-pointer">
+                                    ← Retour
+                                </button>
+                            </div>
+
+                            <div class="glass-subcard rounded-[24px] p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                                <div class="sm:col-span-5 flex flex-col items-center bg-white/90 p-4 rounded-2xl border border-white shadow-sm">
+                                    <div id="pass-qr-canvas" class="w-[170px] h-[170px] flex items-center justify-center"></div>
+                                    <span id="pass-qr-id" class="mt-2.5 text-xs font-mono font-bold text-primaryTeal">PAT-2026-0042</span>
+                                </div>
+
+                                <div class="sm:col-span-7 space-y-2.5 text-xs">
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">ID Patient (`id`)</span>
+                                        <span id="pass-id" class="font-bold font-mono text-charcoal">42</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">ID User (`id_user`)</span>
+                                        <span id="pass-id-user" class="font-bold font-mono text-primaryTeal">108</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">CIN (`cin`)</span>
+                                        <span id="pass-cin" class="font-bold font-mono text-charcoal">101245098312</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">Nom (`nom`)</span>
+                                        <span id="pass-nom" class="font-bold text-charcoal">RAKOTO</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">Prénoms (`prenoms`)</span>
+                                        <span id="pass-prenoms" class="font-bold text-charcoal">Jean Andrea</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">Naissance / Sexe</span>
+                                        <span id="pass-dob-sexe" class="font-semibold text-charcoal">1994-05-14 (Masculin)</span>
+                                    </div>
+                                    <div class="flex justify-between border-b border-charcoal/10 pb-1.5">
+                                        <span class="text-slateTeal">Téléphone</span>
+                                        <span id="pass-tel" class="font-semibold text-charcoal">+261 34 12 345 67</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-slateTeal">Adresse</span>
+                                        <span id="pass-adresse" class="font-semibold text-charcoal text-right">Lot II M 45 Antananarivo</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 flex justify-end">
+                                <button onclick="downloadPatientQR('pass-qr-canvas')" class="px-5 py-2.5 rounded-full nav-pill-active text-xs font-bold cursor-pointer">
+                                    Télécharger mon QR Code (PNG)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ROLE 2: MÉDECIN DASHBOARD                                 -->
+                <!-- ========================================================= -->
+                <div id="role-view-medecin" class="role-workspace hidden space-y-5">
+                    <div class="view-section dashboard-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        
+                        <!-- Left 7 cols: Consultations du jour -->
+                        <div class="col-span-1 lg:col-span-7 space-y-5">
+                            <!-- Doctor KPIs -->
+                            <div class="grid grid-cols-3 gap-3.5">
+                                <div class="glass-card p-4">
+                                    <span class="text-[11px] font-semibold text-slateTeal">Patients du jour</span>
+                                    <p class="text-2xl font-bold text-charcoal mt-1">14</p>
+                                    <span class="text-[10px] font-semibold text-emerald-700">+2 urgences</span>
+                                </div>
+                                <div class="glass-card p-4">
+                                    <span class="text-[11px] font-semibold text-slateTeal">En salle d'attente</span>
+                                    <p class="text-2xl font-bold text-primaryTeal mt-1">3</p>
+                                    <span class="text-[10px] font-semibold text-slateTeal">Temps moy. 12m</span>
+                                </div>
+                                <div class="glass-card p-4">
+                                    <span class="text-[11px] font-semibold text-slateTeal">Téléconsultations</span>
+                                    <p class="text-2xl font-bold text-indigo-600 mt-1">5</p>
+                                    <span class="text-[10px] font-semibold text-slateTeal">Cet après-midi</span>
+                                </div>
+                            </div>
+
+                            <!-- File d'attente consultations -->
+                            <section class="glass-card p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h2 class="text-[15px] font-bold text-charcoal">File d'attente des consultations</h2>
+                                    <span class="text-xs font-semibold text-primaryTeal">22 Nov. 2026</span>
+                                </div>
+
+                                <div class="space-y-3" id="doctor-queue-list">
+                                    <div class="glass-subcard rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-10 h-10 rounded-xl nav-pill-active font-bold text-xs flex items-center justify-center shrink-0">14:00</span>
+                                            <div>
+                                                <h3 class="text-sm font-bold text-charcoal">RAKOTO Jean Andrea</h3>
+                                                <p class="text-[11px] text-slateTeal font-mono">CIN: 101245098312 • Suivi Cardiologie</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="inspectPatientRecord('RAKOTO Jean Andrea', '101245098312', '1994-05-14', 'Masculin', '+261 34 12 345 67', 'Lot II M 45 Antananarivo', '72 bpm | 120/80 mmHg | SpO2 98%')" class="px-4 py-1.5 rounded-full nav-pill-active text-xs font-semibold cursor-pointer">
+                                            Ouvrir Dossier
+                                        </button>
+                                    </div>
+
+                                    <div class="glass-subcard rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-10 h-10 rounded-xl bg-white text-primaryTeal font-bold text-xs flex items-center justify-center shrink-0">14:30</span>
+                                            <div>
+                                                <h3 class="text-sm font-bold text-charcoal">RASOA Marie Claire</h3>
+                                                <p class="text-[11px] text-slateTeal font-mono">CIN: 101298441209 • Bilan annuel</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="inspectPatientRecord('RASOA Marie Claire', '101298441209', '1988-11-02', 'Féminin', '+261 32 88 120 44', 'Ivandry Antananarivo', '68 bpm | 115/75 mmHg | SpO2 99%')" class="px-4 py-1.5 rounded-full border border-primaryTeal text-primaryTeal hover:bg-primaryTeal hover:text-white text-xs font-semibold transition cursor-pointer">
+                                            Ouvrir Dossier
+                                        </button>
+                                    </div>
+
+                                    <div class="glass-subcard rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-10 h-10 rounded-xl bg-white text-primaryTeal font-bold text-xs flex items-center justify-center shrink-0">15:00</span>
+                                            <div>
+                                                <h3 class="text-sm font-bold text-charcoal">RANDRIA Paul</h3>
+                                                <p class="text-[11px] text-slateTeal font-mono">CIN: 101211904521 • Contrôle tension</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="inspectPatientRecord('RANDRIA Paul', '101211904521', '1976-03-21', 'Masculin', '+261 33 11 409 88', 'Analakely Antananarivo', '78 bpm | 135/85 mmHg | SpO2 97%')" class="px-4 py-1.5 rounded-full border border-primaryTeal text-primaryTeal hover:bg-primaryTeal hover:text-white text-xs font-semibold transition cursor-pointer">
+                                            Ouvrir Dossier
+                                        </button>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- Right 5 cols: Scanner / Vérifier un QR Code Patient -->
+                        <div class="col-span-1 lg:col-span-5 space-y-5">
+                            <section class="glass-card p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h2 class="text-[15px] font-bold text-charcoal">Lecteur Pass QR Patient</h2>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-primaryTeal/15 text-primaryTeal text-[10px] font-bold">Scan instantané</span>
+                                </div>
+                                <p class="text-xs text-slateTeal mb-4">Simulez le scan d'un QR Code patient ou saisissez son ID/CIN pour charger sa fiche médicale.</p>
+
+                                <div class="flex gap-2 mb-4">
+                                    <input type="text" id="doc-scan-input" placeholder="ID Patient ou CIN (ex: 42)" class="glass-input flex-1 px-3.5 py-2.5 rounded-xl text-xs font-mono">
+                                    <button onclick="simulateQrScan()" class="px-4 py-2.5 rounded-xl nav-pill-active text-xs font-bold cursor-pointer shrink-0">
+                                        Vérifier QR
+                                    </button>
+                                </div>
+
+                                <!-- Scanned Patient Result Card -->
+                                <div id="scanned-patient-card" class="glass-subcard rounded-2xl p-4 space-y-2 text-xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-primaryTeal uppercase text-[10px]">Fiche Patient Active</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 text-[10px] font-bold">Vérifié</span>
+                                    </div>
+                                    <h3 id="scan-res-name" class="text-base font-bold text-charcoal">RAKOTO Jean Andrea</h3>
+                                    <p id="scan-res-cin" class="font-mono text-slateTeal">CIN : 101245098312</p>
+                                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-charcoal/10">
+                                        <div>
+                                            <span class="text-slateTeal block text-[10px]">Naissance / Sexe</span>
+                                            <span id="scan-res-dob" class="font-semibold text-charcoal">1994-05-14 (M)</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-slateTeal block text-[10px]">Téléphone</span>
+                                            <span id="scan-res-tel" class="font-semibold text-charcoal">+261 34 12 345 67</span>
+                                        </div>
+                                    </div>
+                                    <div class="pt-1">
+                                        <span class="text-slateTeal block text-[10px]">Adresse</span>
+                                        <span id="scan-res-addr" class="font-semibold text-charcoal">Lot II M 45 Antananarivo</span>
+                                    </div>
+                                    <div class="mt-2 p-2.5 rounded-xl bg-primaryTeal/10 text-primaryTeal font-semibold">
+                                        Constantes : <span id="scan-res-vitals">72 bpm | 120/80 mmHg | SpO2 98%</span>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ROLE 3: ADMINISTRATEUR DASHBOARD                          -->
+                <!-- ========================================================= -->
+                <div id="role-view-admin" class="role-workspace hidden space-y-5">
+                    <div class="view-section space-y-5">
+                        <!-- Admin Global Stats -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="glass-card p-4 sm:p-5">
+                                <span class="text-[11px] font-semibold text-slateTeal">Total Patients (`patient`)</span>
+                                <p id="admin-total-patients" class="text-2xl font-bold text-charcoal mt-1">1 284</p>
+                                <span class="text-[11px] font-semibold text-emerald-700">+18 cette semaine</span>
+                            </div>
+                            <div class="glass-card p-4 sm:p-5">
+                                <span class="text-[11px] font-semibold text-slateTeal">Comptes (`id_user`)</span>
+                                <p class="text-2xl font-bold text-primaryTeal mt-1">1 342</p>
+                                <span class="text-[11px] font-semibold text-slateTeal">100% actifs</span>
+                            </div>
+                            <div class="glass-card p-4 sm:p-5">
+                                <span class="text-[11px] font-semibold text-slateTeal">Médecins validés</span>
+                                <p class="text-2xl font-bold text-indigo-600 mt-1">56</p>
+                                <span class="text-[11px] font-semibold text-amber-700">2 en attente</span>
+                            </div>
+                            <div class="glass-card p-4 sm:p-5">
+                                <span class="text-[11px] font-semibold text-slateTeal">Pass QR générés</span>
+                                <p class="text-2xl font-bold text-charcoal mt-1">1 284</p>
+                                <span class="text-[11px] font-semibold text-primaryTeal">Base synchronisée</span>
+                            </div>
+                        </div>
+
+                        <!-- SQL Table `patient` Live Registry -->
+                        <section class="glass-card p-5 sm:p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 class="text-base font-bold text-charcoal">Registre SQL : Table `patient` & `id_user`</h2>
+                                    <p class="text-xs text-slateTeal">Vue en temps réel des patients inscrits via le Wizard</p>
+                                </div>
+                                <button onclick="navigateScreen('wizard')" class="px-4 py-2 rounded-full nav-pill-active text-xs font-bold cursor-pointer self-start">
+                                    + Ajouter un patient
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="border-b border-charcoal/10 text-[10px] uppercase tracking-wider text-slateTeal">
+                                            <th class="py-2.5 px-3">id</th>
+                                            <th class="py-2.5 px-3">cin</th>
+                                            <th class="py-2.5 px-3">nom & prenoms</th>
+                                            <th class="py-2.5 px-3">date_naissance</th>
+                                            <th class="py-2.5 px-3">id_sexe</th>
+                                            <th class="py-2.5 px-3">telephone</th>
+                                            <th class="py-2.5 px-3">id_user</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-patient-tbody" class="divide-y divide-charcoal/5">
+                                        <!-- Populated dynamically by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- MOBILE BOTTOM NAVIGATION BAR -->
+            <nav id="mobile-bottom-bar" class="mobile-bottom-nav flex lg:hidden fixed bottom-0 left-0 right-0 z-30 px-4 py-2.5 justify-around items-center border-t border-white/80" style="background: rgba(235, 246, 247, 0.88); backdrop-filter: blur(20px);">
+                <!-- Populated dynamically per role -->
+            </nav>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL: APPOINTMENT DETAILS -->
+    <div id="appointment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/30 backdrop-blur-sm">
+        <div class="glass-card bg-white/90 rounded-[28px] max-w-md w-full p-6 shadow-2xl border border-white">
+            <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-full bg-primaryTeal/15 text-primaryTeal text-xs font-bold">Consultation Cardiologie</span>
+                <button onclick="closeAppointmentModal()" class="w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-charcoal cursor-pointer">✕</button>
+            </div>
+            <h3 class="text-xl font-bold text-charcoal">Dr. Jean-Luc Martin</h3>
+            <p class="text-sm text-slateTeal mt-1">Lundi 23 Novembre 2026 à 14:00</p>
+
+            <div class="mt-4 space-y-2.5 text-xs bg-white/75 p-4 rounded-2xl border border-white">
+                <p><strong class="text-charcoal">Lieu :</strong> Clinique du Parc, 14 Avenue de la Santé, Bâtiment B</p>
+                <p><strong class="text-charcoal">Documents requis :</strong> Pass QR SantéPro, Carte Vitale, dernier électrocardiogramme.</p>
+                <p><strong class="text-charcoal">Consigne :</strong> Éviter la caféine 2 heures avant l'examen.</p>
+            </div>
+
+            <div class="mt-5 flex gap-3">
+                <button onclick="closeAppointmentModal(); showToast('Rappel ajouté à votre calendrier.')" class="flex-1 py-2.5 rounded-full nav-pill-active text-xs font-semibold cursor-pointer">
+                    Ajouter au calendrier
+                </button>
+                <button onclick="closeAppointmentModal()" class="px-5 py-2.5 rounded-full bg-white hover:bg-white/80 text-charcoal text-xs font-semibold cursor-pointer">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM TOAST NOTIFICATION (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. STATE & MOCK SQL DATABASE (`patient` & `users`)
+        // =========================================================================
+        let currentRole = 'patient';
+        let selectedLoginRole = 'patient';
+
+        // Simulated SQL table `patient` records
+        let patientDatabase = [
+            {
+                id: 42,
+                cin: 101245098312,
+                nom: 'RAKOTO',
+                prenoms: 'Jean Andrea',
+                date_naissance: '1994-05-14',
+                id_sexe: 1,
+                telephone: '+261 34 12 345 67',
+                adresse: 'Lot II M 45 Antananarivo',
+                id_user: 108,
+                email: 'andrea.patient@santepro.fr'
+            },
+            {
+                id: 43,
+                cin: 101298441209,
+                nom: 'RASOA',
+                prenoms: 'Marie Claire',
+                date_naissance: '1988-11-02',
+                id_sexe: 2,
+                telephone: '+261 32 88 120 44',
+                adresse: 'Ivandry Antananarivo',
+                id_user: 109,
+                email: 'marie.rasoa@santepro.fr'
+            },
+            {
+                id: 44,
+                cin: 101211904521,
+                nom: 'RANDRIA',
+                prenoms: 'Paul',
+                date_naissance: '1976-03-21',
+                id_sexe: 1,
+                telephone: '+261 33 11 409 88',
+                adresse: 'Analakely Antananarivo',
+                id_user: 110,
+                email: 'paul.randria@santepro.fr'
+            }
+        ];
+
+        // Currently active patient record
+        let activePatient = patientDatabase[0];
+
+        // =========================================================================
+        // 2. SCREEN & PREVIEW MODE NAVIGATION
+        // =========================================================================
+        function setPreviewMode(mode) {
+            const container = document.getElementById('app-container');
+            const btnDesktop = document.getElementById('btn-view-desktop');
+            const btnMobile = document.getElementById('btn-view-mobile');
+
+            if (mode === 'mobile') {
+                container.classList.add('mobile-preview-mode');
+                btnMobile.classList.add('nav-pill-active');
+                btnMobile.classList.remove('text-charcoal', 'hover:bg-white/60');
+                btnDesktop.classList.remove('nav-pill-active');
+                btnDesktop.classList.add('text-charcoal', 'hover:bg-white/60');
+            } else {
+                container.classList.remove('mobile-preview-mode');
+                btnDesktop.classList.add('nav-pill-active');
+                btnDesktop.classList.remove('text-charcoal', 'hover:bg-white/60');
+                btnMobile.classList.remove('nav-pill-active');
+                btnMobile.classList.add('text-charcoal', 'hover:bg-white/60');
+            }
+        }
+
+        function updateQuickBarActive(activeId) {
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.classList.remove('nav-pill-active');
+                btn.classList.add('text-charcoal', 'hover:bg-white/60');
+            });
+            const target = document.getElementById(activeId);
+            if (target) {
+                target.classList.add('nav-pill-active');
+                target.classList.remove('text-charcoal', 'hover:bg-white/60');
+            }
+        }
+
+        function navigateScreen(screen) {
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-wizard').classList.add('hidden');
+            document.getElementById('screen-workspace').classList.add('hidden');
+
+            if (screen === 'login') {
+                document.getElementById('screen-login').classList.remove('hidden');
+                updateQuickBarActive('quick-login');
+            } else if (screen === 'wizard') {
+                document.getElementById('screen-wizard').classList.remove('hidden');
+                goWizardStep(1);
+                updateQuickBarActive('quick-wizard');
+            } else if (screen === 'workspace') {
+                document.getElementById('screen-workspace').classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 3. MULTI-ROLE AUTHENTICATION LOGIC
+        // =========================================================================
+        function selectLoginRole(role) {
+            selectedLoginRole = role;
+            const emails = {
+                patient: 'andrea.patient@santepro.fr',
+                medecin: 'dr.martin@santepro.fr',
+                admin: 'admin.systeme@santepro.fr'
+            };
+
+            document.querySelectorAll('.role-pill').forEach(pill => {
+                pill.classList.remove('nav-pill-active', 'font-bold');
+                pill.classList.add('text-slateTeal', 'font-semibold');
+            });
+
+            const activePill = document.getElementById(`role-pill-${role}`);
+            if (activePill) {
+                activePill.classList.add('nav-pill-active', 'font-bold');
+                activePill.classList.remove('text-slateTeal', 'font-semibold');
+            }
+
+            document.getElementById('login-email').value = emails[role];
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            loginAsRole(selectedLoginRole);
+        }
+
+        function loginAsRole(role) {
+            currentRole = role;
+            navigateScreen('workspace');
+            updateQuickBarActive(`quick-${role}`);
+
+            // Hide all role workspaces
+            document.querySelectorAll('.role-workspace').forEach(el => el.classList.add('hidden'));
+
+            const roleConfig = {
+                patient: {
+                    badge: 'Patient',
+                    greeting: `Bonjour, ${activePatient.prenoms}`,
+                    title: 'Tableau de bord',
+                    userName: `${activePatient.nom} ${activePatient.prenoms}`,
+                    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+                    nav: [
+                        { id: 'dashboard', label: 'Tableau de bord', active: true, action: () => switchSubView('patient', 'dashboard') },
+                        { id: 'pass', label: 'Mon Pass QR Santé', active: false, action: () => switchSubView('patient', 'pass') },
+                        { id: 'constantes', label: 'Données Vitales', active: false, action: () => { switchSubView('patient', 'dashboard'); showToast('Constantes vitales synchronisées.'); } },
+                        { id: 'rdv', label: 'Rendez-vous', active: false, action: () => openAppointmentModal() },
+                        { id: 'meds', label: 'Médicaments', active: false, action: () => confirmMedication() }
+                    ],
+                    mobileNav: [
+                        { label: 'Accueil', active: true, action: () => switchSubView('patient', 'dashboard') },
+                        { label: 'Pass QR', active: false, action: () => switchSubView('patient', 'pass') },
+                        { label: 'Agenda', active: false, action: () => openAppointmentModal() },
+                        { label: 'Quitter', active: false, action: () => logoutUser() }
+                    ]
+                },
+                medecin: {
+                    badge: 'Médecin',
+                    greeting: 'Bonjour, Dr. Martin',
+                    title: 'Espace Praticien',
+                    userName: 'Dr. J-L. Martin',
+                    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=100&q=80',
+                    nav: [
+                        { id: 'doc-home', label: 'Consultations du jour', active: true, action: () => showToast('File de consultations à jour.') },
+                        { id: 'doc-scan', label: 'Scanner QR Patient', active: false, action: () => document.getElementById('doc-scan-input').focus() },
+                        { id: 'doc-patients', label: 'Dossiers Patients', active: false, action: () => showToast('14 dossiers patients accessibles.') },
+                        { id: 'doc-agenda', label: 'Agenda Médical', active: false, action: () => showToast('Agenda médical synchronisé.') }
+                    ],
+                    mobileNav: [
+                        { label: 'Patients', active: true, action: () => {} },
+                        { label: 'Scan QR', active: false, action: () => document.getElementById('doc-scan-input').focus() },
+                        { label: 'Agenda', active: false, action: () => showToast('Agenda médical ouvert.') },
+                        { label: 'Quitter', active: false, action: () => logoutUser() }
+                    ]
+                },
+                admin: {
+                    badge: 'Admin',
+                    greeting: 'Bonjour, Administrateur',
+                    title: 'Administration SantéPro',
+                    userName: 'Admin Système',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
+                    nav: [
+                        { id: 'adm-home', label: 'Vue globale & SQL', active: true, action: () => renderAdminTable() },
+                        { id: 'adm-users', label: 'Utilisateurs (id_user)', active: false, action: () => showToast('1 342 comptes utilisateurs actifs.') },
+                        { id: 'adm-new', label: 'Inscrire un Patient', active: false, action: () => navigateScreen('wizard') },
+                        { id: 'adm-logs', label: 'Journal de sécurité', active: false, action: () => showToast('Aucune alerte de sécurité détectée.') }
+                    ],
+                    mobileNav: [
+                        { label: 'Registre', active: true, action: () => renderAdminTable() },
+                        { label: '+ Patient', active: false, action: () => navigateScreen('wizard') },
+                        { label: 'Sécurité', active: false, action: () => showToast('Système opérationnel à 99.9%.') },
+                        { label: 'Quitter', active: false, action: () => logoutUser() }
+                    ]
+                }
+            };
+
+            const cfg = roleConfig[role];
+            document.getElementById('sidebar-role-badge').textContent = cfg.badge;
+            document.getElementById('mobile-role-badge').textContent = cfg.badge;
+            document.getElementById('workspace-greeting').textContent = cfg.greeting;
+            document.getElementById('page-title').textContent = cfg.title;
+            document.getElementById('header-user-name').textContent = cfg.userName;
+            document.getElementById('header-user-avatar').src = cfg.avatar;
+
+            // Render Sidebar Nav
+            const navContainer = document.getElementById('dynamic-sidebar-nav');
+            navContainer.innerHTML = '';
+            cfg.nav.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-[13.5px] transition-all cursor-pointer text-left ${
+                    item.active ? 'nav-pill-active font-semibold' : 'font-medium text-primaryTeal hover:bg-white/50'
+                }`;
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full ${item.active ? 'bg-white' : 'bg-primaryTeal/40'}"></span><span>${item.label}</span>`;
+                btn.onclick = () => {
+                    navContainer.querySelectorAll('button').forEach(b => {
+                        b.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-[13.5px] font-medium text-primaryTeal hover:bg-white/50 transition-all cursor-pointer text-left';
+                    });
+                    btn.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-[13.5px] nav-pill-active font-semibold transition-all cursor-pointer text-left';
+                    item.action();
+                };
+                navContainer.appendChild(btn);
+            });
+
+            // Render Mobile Bottom Nav
+            const mobBar = document.getElementById('mobile-bottom-bar');
+            mobBar.innerHTML = '';
+            cfg.mobileNav.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `flex flex-col items-center gap-1 text-[11px] cursor-pointer ${item.active ? 'text-primaryTeal font-bold' : 'text-slateTeal font-medium'}`;
+                btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${item.active ? 'bg-primaryTeal' : 'bg-transparent'}"></span><span>${item.label}</span>`;
+                btn.onclick = item.action;
+                mobBar.appendChild(btn);
+            });
+
+            // Activate specific role view
+            document.getElementById(`role-view-${role}`).classList.remove('hidden');
+
+            if (role === 'patient') {
+                syncPatientDashboardData();
+                switchSubView('patient', 'dashboard');
+            } else if (role === 'admin') {
+                renderAdminTable();
+            }
+
+            showToast(`Connecté en tant que ${cfg.badge}`);
+        }
+
+        function logoutUser() {
+            navigateScreen('login');
+            showToast('Vous avez été déconnecté en toute sécurité.');
+        }
+
+        function switchSubView(role, sub) {
+            if (role === 'patient') {
+                document.getElementById('patient-sub-dashboard').classList.add('hidden');
+                document.getElementById('patient-sub-pass').classList.add('hidden');
+                document.getElementById(`patient-sub-${sub}`).classList.remove('hidden');
+                if (sub === 'pass') {
+                    generateQRCode('pass-qr-canvas', activePatient);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. PATIENT REGISTRATION WIZARD (SQL TABLE `patient` + QR CODE)
+        // =========================================================================
+        function formatCinInput(input) {
+            let digits = input.value.replace(/\D/g, '').slice(0, 12);
+            input.value = digits.replace(/(\d{3})(?=\d)/g, '$1 ');
+        }
+
+        function goWizardStep(step) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`wiz-step-${i}`).classList.add('hidden');
+                const lbl = document.getElementById(`wiz-label-${i}`);
+                if (i <= step) {
+                    lbl.classList.add('font-bold', 'text-primaryTeal');
+                    lbl.classList.remove('font-medium', 'text-slateTeal');
+                } else {
+                    lbl.classList.remove('font-bold', 'text-primaryTeal');
+                    lbl.classList.add('font-medium', 'text-slateTeal');
+                }
+            }
+            document.getElementById(`wiz-step-${step}`).classList.remove('hidden');
+            document.getElementById('wiz-progress-bar').style.width = `${step * 25}%`;
+        }
+
+        function nextWizardStep(currentStep) {
+            if (currentStep === 1) {
+                const email = document.getElementById('reg-email').value.trim();
+                const pass = document.getElementById('reg-pass').value;
+                const confirm = document.getElementById('reg-pass-confirm').value;
+
+                if (!email || !email.includes('@')) {
+                    showToast('Veuillez saisir une adresse email valide.');
+                    return;
+                }
+                if (pass.length < 4) {
+                    showToast('Le mot de passe doit contenir au moins 4 caractères.');
+                    return;
+                }
+                if (pass !== confirm) {
+                    showToast('Les mots de passe ne correspondent pas.');
+                    return;
+                }
+                goWizardStep(2);
+            } else if (currentStep === 2) {
+                const cinRaw = document.getElementById('reg-cin').value.replace(/\s+/g, '');
+                const nom = document.getElementById('reg-nom').value.trim().toUpperCase();
+                const prenoms = document.getElementById('reg-prenoms').value.trim();
+
+                if (!cinRaw || isNaN(Number(cinRaw))) {
+                    showToast('Veuillez saisir un numéro CIN numérique valide.');
+                    return;
+                }
+                if (!nom || !prenoms) {
+                    showToast('Le nom et les prénoms sont obligatoires.');
+                    return;
+                }
+                goWizardStep(3);
+            } else if (currentStep === 3) {
+                const dob = document.getElementById('reg-dob').value;
+                const idSexe = parseInt(document.getElementById('reg-sexe').value, 10);
+                const tel = document.getElementById('reg-tel').value.trim();
+                const adresse = document.getElementById('reg-adresse').value.trim();
+
+                if (!dob || !tel || !adresse) {
+                    showToast('Veuillez compléter votre date de naissance, téléphone et adresse.');
+                    return;
+                }
+
+                // Create new SQL `patient` record
+                const newId = patientDatabase.length > 0 ? Math.max(...patientDatabase.map(p => p.id)) + 1 : 1;
+                const newUserId = 100 + newId;
+                const cinInt = parseInt(document.getElementById('reg-cin').value.replace(/\s+/g, ''), 10);
+                const nom = document.getElementById('reg-nom').value.trim().toUpperCase();
+                const prenoms = document.getElementById('reg-prenoms').value.trim();
+                const email = document.getElementById('reg-email').value.trim();
+
+                const newPatient = {
+                    id: newId,
+                    cin: cinInt,
+                    nom: nom,
+                    prenoms: prenoms,
+                    date_naissance: dob,
+                    id_sexe: idSexe,
+                    telephone: tel,
+                    adresse: adresse,
+                    id_user: newUserId,
+                    email: email
+                };
+
+                patientDatabase.unshift(newPatient);
+                activePatient = newPatient;
+
+                // Populate Step 4 Summary
+                const formattedCode = `PAT-2026-${String(newPatient.id).padStart(4, '0')}`;
+                document.getElementById('qr-patient-code').textContent = formattedCode;
+                document.getElementById('sum-id').textContent = `${newPatient.id} (${formattedCode})`;
+                document.getElementById('sum-id-user').textContent = `#${newPatient.id_user}`;
+                document.getElementById('sum-cin').textContent = newPatient.cin;
+                document.getElementById('sum-fullname').textContent = `${newPatient.nom} ${newPatient.prenoms}`;
+                document.getElementById('sum-dob-sexe').textContent = `${newPatient.date_naissance} • ${newPatient.id_sexe === 1 ? 'Masculin (1)' : 'Féminin (2)'}`;
+                document.getElementById('sum-tel').textContent = newPatient.telephone;
+                document.getElementById('sum-adresse').textContent = newPatient.adresse;
+
+                goWizardStep(4);
+                generateQRCode('patient-qr-canvas', newPatient);
+                showToast('Profil patient enregistré et QR Code généré !');
+            }
+        }
+
+        function generateQRCode(elementId, patientObj) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            const qrPayload = JSON.stringify({
+                app: 'SantePro',
+                id: patientObj.id,
+                id_user: patientObj.id_user,
+                cin: patientObj.cin,
+                nom: patientObj.nom,
+                prenoms: patientObj.prenoms,
+                dob: patientObj.date_naissance,
+                sexe: patientObj.id_sexe,
+                tel: patientObj.telephone
+            });
+
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: qrPayload,
+                    width: 156,
+                    height: 156,
+                    colorDark: '#18272c',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                // Clean SVG fallback if offline
+                container.innerHTML = `<svg class="w-36 h-36 text-charcoal" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v4h-2v-4zm3 4h5v4h-5v-4zm-3 2h2v2h-2v-2z"/></svg>`;
+            }
+        }
+
+        function downloadPatientQR(containerId) {
+            const container = document.getElementById(containerId);
+            const canvas = container ? container.querySelector('canvas') : null;
+            const img = container ? container.querySelector('img') : null;
+
+            let dataUrl = '';
+            if (canvas) {
+                dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+                dataUrl = img.src;
+            }
+
+            if (dataUrl) {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `Pass_SantePro_${activePatient.nom}_${activePatient.id}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Téléchargement du QR Code lancé.');
+            } else {
+                showToast('QR Code prêt à être capturé.');
+            }
+        }
+
+        function completeRegistrationAndLogin() {
+            loginAsRole('patient');
+        }
+
+        function syncPatientDashboardData() {
+            const code = `PAT-2026-${String(activePatient.id).padStart(4, '0')}`;
+            document.getElementById('dash-patient-name').textContent = `${activePatient.nom} ${activePatient.prenoms}`;
+            document.getElementById('dash-patient-cin').textContent = `CIN : ${activePatient.cin}`;
+
+            document.getElementById('pass-qr-id').textContent = code;
+            document.getElementById('pass-id').textContent = activePatient.id;
+            document.getElementById('pass-id-user').textContent = activePatient.id_user;
+            document.getElementById('pass-cin').textContent = activePatient.cin;
+            document.getElementById('pass-nom').textContent = activePatient.nom;
+            document.getElementById('pass-prenoms').textContent = activePatient.prenoms;
+            document.getElementById('pass-dob-sexe').textContent = `${activePatient.date_naissance} (${activePatient.id_sexe === 1 ? 'Masculin' : 'Féminin'})`;
+            document.getElementById('pass-tel').textContent = activePatient.telephone;
+            document.getElementById('pass-adresse').textContent = activePatient.adresse;
+        }
+
+        // =========================================================================
+        // 5. DOCTOR & ADMIN INTERACTIVE HELPERS
+        // =========================================================================
+        function inspectPatientRecord(name, cin, dob, sexe, tel, addr, vitals) {
+            document.getElementById('scan-res-name').textContent = name;
+            document.getElementById('scan-res-cin').textContent = `CIN : ${cin}`;
+            document.getElementById('scan-res-dob').textContent = `${dob} (${sexe})`;
+            document.getElementById('scan-res-tel').textContent = tel;
+            document.getElementById('scan-res-addr').textContent = addr;
+            document.getElementById('scan-res-vitals').textContent = vitals;
+            showToast(`Dossier de ${name} chargé.`);
+        }
+
+        function simulateQrScan() {
+            const query = document.getElementById('doc-scan-input').value.trim();
+            const found = patientDatabase.find(p => String(p.id) === query || String(p.cin).includes(query)) || activePatient;
+            inspectPatientRecord(
+                `${found.nom} ${found.prenoms}`,
+                found.cin,
+                found.date_naissance,
+                found.id_sexe === 1 ? 'Masculin' : 'Féminin',
+                found.telephone,
+                found.adresse,
+                '72 bpm | 120/80 mmHg | SpO2 98%'
+            );
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-patient-tbody');
+            if (!tbody) return;
+            document.getElementById('admin-total-patients').textContent = (1281 + patientDatabase.length).toLocaleString('fr-FR');
+            tbody.innerHTML = patientDatabase.map(p => `
+                <tr class="hover:bg-white/40 transition">
+                    <td class="py-3 px-3 font-mono font-bold text-primaryTeal">#${p.id}</td>
+                    <td class="py-3 px-3 font-mono text-charcoal">${p.cin}</td>
+                    <td class="py-3 px-3 font-bold text-charcoal">${p.nom} ${p.prenoms}</td>
+                    <td class="py-3 px-3 text-slateTeal">${p.date_naissance}</td>
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.id_sexe === 1 ? 'bg-sky-500/15 text-sky-800' : 'bg-pink-500/15 text-pink-800'}">
+                            ${p.id_sexe === 1 ? '1 (M)' : '2 (F)'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-charcoal">${p.telephone}</td>
+                    <td class="py-3 px-3 font-mono text-slateTeal">user_${p.id_user}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 6. SHARED UI WIDGETS (ARCS, MEDICATION, MODALS, TOASTS)
+        // =========================================================================
+        function highlightStat(text) {
+            const label = document.getElementById('arc-hover-label');
+            if (label) label.textContent = text;
+        }
+
+        function resetStat() {
+            const label = document.getElementById('arc-hover-label');
+            if (label) label.textContent = 'Objectifs quotidiens';
+        }
+
+        let medConfirmed = false;
+        function confirmMedication() {
+            const btn = document.getElementById('btn-confirm-med');
+            if (!medConfirmed && btn) {
+                medConfirmed = true;
+                btn.innerHTML = `<svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Prise confirmée (20h)</span>`;
+                btn.classList.add('bg-emerald-50', 'text-emerald-700');
+                showToast('Prise de traitement enregistrée avec succès !');
+            } else {
+                showToast('Votre prise de 20h est déjà validée.');
+            }
+        }
+
+        function openAppointmentModal() {
+            document.getElementById('appointment-modal').classList.remove('hidden');
+        }
+
+        function closeAppointmentModal() {
+            document.getElementById('appointment-modal').classList.add('hidden');
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('hidden');
+            }
+        }
+
+        function markNotificationsRead() {
+            const dot = document.getElementById('notif-dot');
+            if (dot) dot.classList.add('hidden');
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            showToast('Notifications marquées comme lues.');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass-card bg-white/95 text-charcoal px-4 py-3 rounded-2xl shadow-lg border border-white text-xs font-semibold flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full bg-primaryTeal shrink-0"></span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('notif-dropdown');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                if (!e.target.closest('#notif-dropdown') && !e.target.closest('button[onclick="toggleNotifications()"]')) {
+                    dropdown.classList.add('hidden');
+                }
+            }
+        });
+
+        // Initialize default view on load (Login screen ready)
+        window.addEventListener('DOMContentLoaded', () => {
+            navigateScreen('login');
+        });
+    </script>
+</body>
+</html>

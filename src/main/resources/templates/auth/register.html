@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body class="flex items-center justify-center p-4">
+<main class="glass-card w-full max-w-md p-8">
+    <h1 class="text-2xl font-bold text-center">Creer un compte</h1>
+    <div th:if="${error}" th:text="${error}" class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+    <form th:action="@{/register}" method="post" class="mt-6 space-y-4">
+        <label class="block text-sm font-semibold">Nom d'utilisateur
+            <input class="glass-input mt-2" name="user.username" required>
+        </label>
+        <label class="block text-sm font-semibold">Mot de passe
+            <input class="glass-input mt-2" type="password" name="user.password" required>
+        </label>
+        <label class="block text-sm font-semibold">Confirmer le mot de passe
+            <input class="glass-input mt-2" type="password" name="confirmPassword" required>
+        </label>
+        <input type="hidden" name="user.role" value="patient">
+        <label class="block text-sm font-semibold">CIN
+            <input class="glass-input mt-2" name="patient.cin" required>
+        </label>
+        <div class="grid gap-4 md:grid-cols-2">
+            <label class="text-sm font-semibold">Nom
+                <input class="glass-input mt-2" name="patient.nom" required>
+            </label>
+            <label class="text-sm font-semibold">Prénoms
+                <input class="glass-input mt-2" name="patient.prenoms" required>
+            </label>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+            <label class="text-sm font-semibold">Date de naissance
+                <input class="glass-input mt-2" type="date" name="patient.dateNaissance" required>
+            </label>
+            <label class="text-sm font-semibold">Sexe
+                <select class="glass-input mt-2" name="patient.sexeId" required>
+                    <option value="1">Masculin</option>
+                    <option value="2">Féminin</option>
+                    <option value="3">Autre</option>
+                </select>
+            </label>
+        </div>
+        <label class="block text-sm font-semibold">Téléphone
+            <input class="glass-input mt-2" name="patient.telephone" required>
+        </label>
+        <label class="block text-sm font-semibold">Adresse
+            <input class="glass-input mt-2" name="patient.adresse" required>
+        </label>
+        <button class="w-full rounded-xl bg-[#157f8c] px-4 py-3 font-semibold text-white">S'inscrire</button>
+    </form>
+</main>
+</body>
+</html>

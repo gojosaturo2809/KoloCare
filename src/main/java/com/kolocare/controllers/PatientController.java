@@ -1,0 +1,79 @@
+package com.kolocare.controllers;
+
+import com.kolocare.models.Patient;
+import com.kolocare.services.PatientService;
+import mg.itu.rohymvc.annotation.Controller;
+import mg.itu.rohymvc.annotation.Role;
+import mg.itu.rohymvc.annotation.UrlMapping;
+import mg.itu.rohymvc.vue.ModelAndView;
+import org.springframework.context.ApplicationContext;
+
+@Controller
+public class PatientController {
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients", method = "GET")
+    public ModelAndView list(ApplicationContext context) {
+        PatientService service = context.getBean(PatientService.class);
+        ModelAndView view = new ModelAndView("patients/list");
+        view.setAttribute("patients", service.findAll());
+        return view;
+    }
+
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients/new", method = "GET")
+    public ModelAndView createPage() {
+        ModelAndView view = new ModelAndView("patients/form");
+        view.setAttribute("patient", new Patient());
+        view.setAttribute("action", "/patients/save");
+        return view;
+    }
+
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients/save", method = "POST")
+    public ModelAndView create(ApplicationContext context, Patient patient) {
+        PatientService service = context.getBean(PatientService.class);
+        try {
+            service.create(patient);
+            return list(context);
+        } catch (IllegalArgumentException exception) {
+            ModelAndView view = new ModelAndView("patients/form");
+            view.setAttribute("patient", patient);
+            view.setAttribute("action", "/patients/save");
+            view.setAttribute("error", exception.getMessage());
+            return view;
+        }
+    }
+
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients/edit", method = "GET")
+    public ModelAndView editPage(ApplicationContext context, long id) {
+        PatientService service = context.getBean(PatientService.class);
+        ModelAndView view = new ModelAndView("patients/form");
+        view.setAttribute("patient", service.findById(id));
+        view.setAttribute("action", "/patients/update");
+        return view;
+    }
+
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients/update", method = "POST")
+    public ModelAndView update(ApplicationContext context, Patient patient) {
+        PatientService service = context.getBean(PatientService.class);
+        try {
+            service.update(patient);
+            return list(context);
+        } catch (IllegalArgumentException exception) {
+            ModelAndView view = new ModelAndView("patients/form");
+            view.setAttribute("patient", patient);
+            view.setAttribute("action", "/patients/update");
+            view.setAttribute("error", exception.getMessage());
+            return view;
+        }
+    }
+
+    @Role(nom = "admin")
+    @UrlMapping(url = "/patients/delete", method = "GET")
+    public ModelAndView delete(ApplicationContext context, long id) {
+        context.getBean(PatientService.class).delete(id);
+        return list(context);
+    }
+}
