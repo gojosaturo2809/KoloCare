@@ -22,7 +22,7 @@
 
     <context-param>
         <param-name>packcontroller</param-name>
-        <param-value>com.test.controller</param-value>
+        <param-value>com.kolocare.controllers</param-value>
     </context-param>
 
     <context-param>

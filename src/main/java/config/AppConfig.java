@@ -9,6 +9,7 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import config.DatabaseConfig;
 
 import javax.sql.DataSource;
 import java.util.Properties;
@@ -23,11 +24,9 @@ public class AppConfig {
     public DataSource dataSource() {
         DriverManagerDataSource dataSource = new DriverManagerDataSource();
         dataSource.setDriverClassName("org.postgresql.Driver");
-        dataSource.setUrl(System.getenv().getOrDefault(
-                "KOLOCARE_DB_URL",
-                "jdbc:postgresql://127.0.0.1:5432/kolocare"));
-        dataSource.setUsername(System.getenv().getOrDefault("KOLOCARE_DB_USER", "postgres"));
-        dataSource.setPassword(System.getenv().getOrDefault("KOLOCARE_DB_PASSWORD", ""));
+        dataSource.setUrl(DatabaseConfig.getUrl());
+        dataSource.setUsername(DatabaseConfig.getUser());
+        dataSource.setPassword(DatabaseConfig.getPassword());
         return dataSource;
     }
 
