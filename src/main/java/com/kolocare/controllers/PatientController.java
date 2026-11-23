@@ -1,16 +1,20 @@
 package com.kolocare.controllers;
 
 import com.kolocare.models.Patient;
+import com.kolocare.repository.PatientRepository;
 import com.kolocare.services.PatientService;
+
+import mg.itu.rohymvc.annotation.Api;
 import mg.itu.rohymvc.annotation.Controller;
 import mg.itu.rohymvc.annotation.Role;
 import mg.itu.rohymvc.annotation.UrlMapping;
+import mg.itu.rohymvc.session.MySession;
 import mg.itu.rohymvc.vue.ModelAndView;
 import org.springframework.context.ApplicationContext;
 
 @Controller
 public class PatientController {
-    @Role(nom = "admin")
+    
     @UrlMapping(url = "/patients", method = "GET")
     public ModelAndView list(ApplicationContext context) {
         PatientService service = context.getBean(PatientService.class);
@@ -18,6 +22,7 @@ public class PatientController {
         view.setAttribute("patients", service.findAll());
         return view;
     }
+  
 
     @Role(nom = "admin")
     @UrlMapping(url = "/patients/new", method = "GET")
@@ -75,5 +80,28 @@ public class PatientController {
     public ModelAndView delete(ApplicationContext context, long id) {
         context.getBean(PatientService.class).delete(id);
         return list(context);
+    }
+      @Api 
+    @UrlMapping(url = "/api/patients", method = "GET")
+    public ModelAndView listApi(ApplicationContext context) {
+        PatientService service = context.getBean(PatientService.class);
+        ModelAndView view = new ModelAndView("patients/list");
+        view.setAttribute("patients", service.findAll());
+        return view;
+    }
+
+    @Api 
+    @UrlMapping(url = "/api/patient/fiche", method = "GET")
+    public ModelAndView patientFiche(ApplicationContext context, MySession session) {
+        PatientRepository patientRepository =
+                context.getBean(PatientRepository.class);
+        Long userId = (Long) session.getAttribute("user");
+        Patient patient = userId == null
+                ? null
+                : patientRepository.findByUserId(userId).orElse(null);
+
+        ModelAndView view = new ModelAndView("patient/fiche");
+        view.setAttribute("patient", patient);
+        return view;
     }
 }

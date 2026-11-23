@@ -30,7 +30,8 @@
                         <td class="p-4">${patient.email}</td>
                         <td class="p-4">${patient.telephone}</td>
                         <td class="p-4">
-                            <a class="font-semibold text-[#157f8c]" href="${pageContext.request.contextPath}/patients/edit?id=${patient.id}">Modifier</a>
+                            <a class="font-semibold text-[#157f8c]" href="${pageContext.request.contextPath}/admin/patient/fiche?id=${patient.id}">Voir la fiche</a>
+                            <a class="ml-3 font-semibold text-[#157f8c]" href="${pageContext.request.contextPath}/patients/edit?id=${patient.id}">Modifier</a>
                             <a class="ml-3 font-semibold text-red-600" href="${pageContext.request.contextPath}/patients/delete?id=${patient.id}" onclick="return confirm('Supprimer ce patient ?')">Supprimer</a>
                         </td>
                     </tr>

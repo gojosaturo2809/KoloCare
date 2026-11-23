@@ -24,7 +24,10 @@ public class AuthController {
             User user = service.login(username, password);
             session.setAttribute("user", user.getId());
             session.setAttribute("role", user.getRole());
-            ModelAndView view = new ModelAndView("redirect:/patients");
+            ModelAndView view = new ModelAndView(
+                    "admin".equals(user.getRole())
+                            ? "admin/dashboard"
+                            : "patient/dashboard");
             view.setAttribute("success", "Connexion reussie");
             return view;
         } catch (IllegalArgumentException exception) {

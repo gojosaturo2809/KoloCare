@@ -35,6 +35,10 @@
         <param-value>.jsp</param-value>
     </context-param>
     <context-param>
+        <param-name>patient_qr_base_url</param-name>
+        <param-value>http://cdn.patient</param-value>
+    </context-param>
+    <context-param>
         <param-name>session_key</param-name>
         <param-value>user</param-value>
     </context-param>

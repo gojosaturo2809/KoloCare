@@ -1,8 +1,0 @@
-Kolontsaina,hasimanjakaditra2809@gmail.com,22
-Hasiman,hasimanjakaditra2809@gmail.com,20
-Dupont,hasimanjakaditra2809@gmail.com,25
-Kolontsaina,kolo@gmail.com,25
-Dupont,lolo@gmail.com,77
-test,test@gmail.com,10
-Pao,pao@yahoo.com,22
-Pao,pao@yahoo.com,22
