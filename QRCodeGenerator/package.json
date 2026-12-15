@@ -9,6 +9,8 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@types/amqplib": "^0.10.8",
+    "amqplib": "^2.4.4",
     "properties-reader": "^2.3.0",
     "qrcode": "^1.5.4"
   },
