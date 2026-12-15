@@ -136,6 +136,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Spring AMQP (the application uses Spring MVC without Spring Boot) -->
+        <dependency>
+            <groupId>org.springframework.amqp</groupId>
+            <artifactId>spring-rabbit</artifactId>
+            <version>3.2.7</version>
+        </dependency>
+
 
         <!-- ================================================= -->
         <!-- JSTL                                                -->

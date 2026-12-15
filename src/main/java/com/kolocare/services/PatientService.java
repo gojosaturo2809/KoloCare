@@ -20,15 +20,20 @@ import java.util.List;
 @Transactional
 public class PatientService {
     private final PatientRepository patientRepository;
+    private final PatientRabbitProducer patientRabbitProducer;
     @Autowired
 private ServletContext servletContext;
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(PatientRepository patientRepository,
+                          PatientRabbitProducer patientRabbitProducer) {
         this.patientRepository = patientRepository;
+        this.patientRabbitProducer = patientRabbitProducer;
     }
 
     public Patient create(Patient patient) {
         validate(patient);
-        return patientRepository.save(patient);
+        Patient savedPatient = patientRepository.saveAndFlush(patient);
+        patientRabbitProducer.sendPatientId(savedPatient.getId());
+        return savedPatient;
     }
 
     public Patient findById(long id) {
