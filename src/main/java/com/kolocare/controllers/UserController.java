@@ -11,7 +11,6 @@ import mg.itu.rohymvc.annotation.Api;
 import mg.itu.rohymvc.annotation.Controller;
 import mg.itu.rohymvc.annotation.Role;
 import mg.itu.rohymvc.annotation.UrlMapping;
-import mg.itu.rohymvc.session.MySession;
 import mg.itu.rohymvc.vue.ModelAndView;
 
 

@@ -1,14 +1,32 @@
 <aside class="sidebar-glass hidden md:flex w-64 flex-col p-5">
     <div class="mb-8 flex items-center gap-3">
         <div class="h-11 w-11 rounded-2xl bg-[#157f8c] text-white flex items-center justify-center font-bold">K</div>
-        <div>
-            <div class="font-bold">KoloCare</div>
-            <div class="text-xs text-slate-500">Administration</div>
-        </div>
+        <div><div class="font-bold">KoloCare</div><div class="text-xs text-slate-500">Espace médical</div></div>
     </div>
-    <nav class="space-y-2 text-sm">
-        <a href="${pageContext.request.contextPath}/patients" class="nav-active flex rounded-xl px-4 py-3 font-semibold">Patients</a>
-        <a href="${pageContext.request.contextPath}/users" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Utilisateurs</a>
+    <nav class="space-y-5 text-sm">
+        <div>
+            <p class="mb-2 px-4 text-xs font-bold uppercase tracking-wider text-slate-400">Général</p>
+            <div class="space-y-1">
+                <a href="${pageContext.request.contextPath}/admin/dashboard" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Tableau de bord</a>
+                <a href="${pageContext.request.contextPath}/patients" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Patients</a>
+                <a href="${pageContext.request.contextPath}/users" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Utilisateurs</a>
+            </div>
+        </div>
+        <div>
+            <p class="mb-2 px-4 text-xs font-bold uppercase tracking-wider text-slate-400">Consultation</p>
+            <div class="space-y-1">
+                <a href="${pageContext.request.contextPath}/consultations" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Consultations</a>
+                <a href="${pageContext.request.contextPath}/consultations/new" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Nouvelle consultation</a>
+            </div>
+        </div>
+        <div>
+            <p class="mb-2 px-4 text-xs font-bold uppercase tracking-wider text-slate-400">Référentiels</p>
+            <div class="space-y-1">
+                <a href="${pageContext.request.contextPath}/medecins" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Médecins</a>
+                <a href="${pageContext.request.contextPath}/etablissements" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Établissements</a>
+                <a href="${pageContext.request.contextPath}/medicaments" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600 hover:bg-white/50">Médicaments</a>
+            </div>
+        </div>
     </nav>
-    <a href="${pageContext.request.contextPath}/logout" class="mt-auto rounded-xl border border-white/70 px-4 py-3 text-sm font-semibold text-slate-600">Se deconnecter</a>
+    <a href="${pageContext.request.contextPath}/logout" class="mt-auto rounded-xl border border-white/70 px-4 py-3 text-sm font-semibold text-slate-600">Se déconnecter</a>
 </aside>

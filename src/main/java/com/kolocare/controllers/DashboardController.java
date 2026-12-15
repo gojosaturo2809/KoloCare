@@ -2,6 +2,7 @@ package com.kolocare.controllers;
 
 import com.kolocare.models.Patient;
 import com.kolocare.repository.PatientRepository;
+import com.kolocare.repository.ConsultationRepository;
 import com.kolocare.repository.UserRepository;
 import mg.itu.rohymvc.annotation.Controller;
 import mg.itu.rohymvc.annotation.Role;
@@ -66,6 +67,10 @@ public class DashboardController {
 
         ModelAndView view = new ModelAndView("admin/patient-fiche");
         view.setAttribute("patient", patient);
+        view.setAttribute("consultations", patient == null
+                ? java.util.List.of()
+                : context.getBean(ConsultationRepository.class)
+                        .findByIdPatientOrderByDateConsultationDesc(patient.getId()));
         return view;
     }
 }

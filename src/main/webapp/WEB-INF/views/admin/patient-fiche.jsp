@@ -8,18 +8,7 @@
 </head>
 <body class="p-3 md:p-6">
 <div class="app-shell mx-auto flex min-h-[calc(100vh-3rem)] max-w-7xl overflow-hidden">
-    <aside class="sidebar-glass hidden w-64 flex-col p-5 md:flex">
-        <div class="mb-8 flex items-center gap-3">
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#157f8c] font-bold text-white">K</div>
-            <div><div class="font-bold">KoloCare</div><div class="text-xs text-slate-500">Administrateur</div></div>
-        </div>
-        <nav class="space-y-2 text-sm">
-            <a href="${pageContext.request.contextPath}/admin/dashboard" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600">Tableau de bord</a>
-            <a href="${pageContext.request.contextPath}/patients" class="nav-active flex rounded-xl px-4 py-3 font-semibold">Patients</a>
-            <a href="${pageContext.request.contextPath}/users" class="flex rounded-xl px-4 py-3 font-semibold text-slate-600">Utilisateurs</a>
-        </nav>
-        <a href="${pageContext.request.contextPath}/logout" class="mt-auto rounded-xl border border-white/70 px-4 py-3 text-sm font-semibold text-slate-600">Se deconnecter</a>
-    </aside>
+    <%@ include file="../layout/sidebar.jspf" %>
     <main class="min-w-0 flex-1 p-5 md:p-8">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div><p class="text-sm text-slate-500">Administration</p><h1 class="text-2xl font-bold md:text-3xl">Fiche patient</h1></div>
@@ -54,6 +43,10 @@
                         </div>
                     </section>
                 </div>
+                <section class="glass-card mt-5 p-6">
+                    <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">Historique des consultations</h2><a href="${pageContext.request.contextPath}/consultations/new" class="rounded-xl bg-[#157f8c] px-4 py-2 text-sm font-semibold text-white">Nouvelle consultation</a></div>
+                    <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th class="p-3">Date</th><th class="p-3">Médecin</th><th class="p-3">Établissement</th><th class="p-3">Motif</th><th class="p-3">Statut</th></tr></thead><tbody><c:forEach var="consultation" items="${consultations}"><tr class="border-t border-white/50"><td class="p-3">${consultation.dateConsultation}</td><td class="p-3">#${consultation.idMedecin}</td><td class="p-3">#${consultation.idEtablissement}</td><td class="p-3">${consultation.motif}</td><td class="p-3">${consultation.statut}</td></tr></c:forEach><c:if test="${empty consultations}"><tr><td colspan="5" class="p-5 text-center text-slate-500">Aucune consultation.</td></tr></c:if></tbody></table></div>
+                </section>
             </c:when>
             <c:otherwise>
                 <div class="glass-card p-6 text-slate-600">Patient introuvable.</div>
