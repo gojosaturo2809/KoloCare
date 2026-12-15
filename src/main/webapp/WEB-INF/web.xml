@@ -71,6 +71,17 @@
         </listener-class>
     </listener>
 
+    <!-- API JSON consommée par la fiche PHP appelée depuis le QR code -->
+    <servlet>
+        <servlet-name>PatientApiServlet</servlet-name>
+        <servlet-class>com.kolocare.controllers.PatientApiServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>PatientApiServlet</servlet-name>
+        <url-pattern>/api/patient</url-pattern>
+    </servlet-mapping>
+
 
     <!-- ========================= -->
     <!-- RohyMVC Front Controller   -->

@@ -3,6 +3,7 @@ package com.kolocare.controllers;
 import com.kolocare.models.Patient;
 import com.kolocare.repository.PatientRepository;
 import com.kolocare.services.PatientService;
+import com.kolocare.services.PatientFicheApiService;
 
 import mg.itu.rohymvc.annotation.Api;
 import mg.itu.rohymvc.annotation.Controller;
@@ -87,6 +88,18 @@ public class PatientController {
         PatientService service = context.getBean(PatientService.class);
         ModelAndView view = new ModelAndView("patients/list");
         view.setAttribute("patients", service.findAll());
+        return view;
+    }
+
+    @Api
+    @UrlMapping(url = "/api/patient", method = "GET")
+    public ModelAndView getById(ApplicationContext context, Long id) {
+        ModelAndView view = new ModelAndView("api/patient");
+        if (id == null || id <= 0) {
+            view.setAttribute("json", "{\"error\":\"L'identifiant patient est obligatoire\"}");
+        } else {
+            view.setAttribute("json", context.getBean(PatientFicheApiService.class).findByIdAsJson(id));
+        }
         return view;
     }
 
